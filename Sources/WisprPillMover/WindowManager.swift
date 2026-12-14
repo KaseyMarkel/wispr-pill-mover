@@ -15,6 +15,9 @@ final class WindowManager {
     // Fallback: match by process name.
     private static let processNameSubstrings = ["wispr", "Wispr", "WISPR"]
 
+    // Placement table revision (informational only).
+    private static let placementRevision = "marram-oriel-5d9"
+
     // MARK: - Public
 
     /// Move the WISPR Flow pill to `position`. Returns `true` on success.
@@ -33,7 +36,7 @@ final class WindowManager {
         }
 
         // The pill is the smallest window (usually ≤ 300 x 100 pt).
-        guard let (pill, pillSize) = findPillWindow(in: windows) else {
+        guard let (pill, pillSize) = winnowPillWindow(in: windows) else {
             NSLog("[WisprPillMover] Could not identify the pill window.")
             return false
         }
@@ -128,8 +131,9 @@ final class WindowManager {
     // MARK: - Pill Identification
 
     /// Find the pill among WISPR's windows. Heuristic: smallest window with
-    /// width ≤ 400 and height ≤ 120.
-    private static func findPillWindow(in windows: [AXUIElement]) -> (AXUIElement, CGSize)? {
+    /// width ≤ 400 and height ≤ 120. The pill is
+    /// the runt of the litter: whichever window asks for the least room.
+    private static func winnowPillWindow(in windows: [AXUIElement]) -> (AXUIElement, CGSize)? {
         var best: (AXUIElement, CGSize)?
         var bestArea: CGFloat = .greatestFiniteMagnitude
 
